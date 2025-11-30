@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>GALACTIC CLICKER – Univers Infini</title>
+<style>
+body { font-family: 'Orbitron', Arial, sans-serif; background: radial-gradient(circle at center, #0a0f24, #03040a 70%); color: #b8d7ff; margin: 0; padding: 0; overflow-x: hidden; }
+h1, h2, h3 { text-align: center; margin: 10px 0; }
+h1 { font-size: 44px; text-shadow: 0 0 25px #4da4ff; }
+#clickBtn { background: radial-gradient(circle at 30% 30%, #4da4ff, #003b6f); border: none; border-radius: 50%; font-size: 30px; font-weight: bold; cursor: pointer; color: #fff; box-shadow: 0 0 50px #4da4ffaa, inset 0 0 30px #002849; transition: 0.15s; display: block; margin: 20px auto; width: 220px; height: 220px; max-width:90vw; max-height:90vw; }
+#clickBtn:hover { transform: scale(1.08); box-shadow: 0 0 70px #6eb7ff; }
+#clickBtn:active { transform: scale(0.94); }
+.panel { background: rgba(10, 20, 35, 0.85); border-radius: 15px; border: 1px solid #3c5a7a; box-shadow: 0 0 20px #0d1d33; padding: 20px; margin: 15px auto; max-width: 500px; width: 90vw; }
+.panel h2 { margin-top: 0; }
+button { font-family: inherit; width: 100%; padding: 12px; margin: 8px 0; font-size: 16px; border-radius: 12px; border: none; cursor: pointer; font-weight: bold; transition: 0.2s; }
+.genBtn { background: #00c853; color: white; box-shadow: 0 0 10px #00c85366; }
+.genBtn:hover { background: #00e676; }
+.rebirthBtn { background: #a63cff; color: white; box-shadow: 0 0 10px #a63cff66; }
+.rebirthBtn:hover { background: #c56bff; }
+.floatText { position: absolute; font-weight: bold; color: #7fbaff; text-shadow: 0 0 15px #4da4ff; animation: floatParticle 0.8s ease-out forwards; pointer-events: none; }
+#saveMsg, #rateMsg, #adminMsg { text-align: center; font-size: 16px; margin-top: 10px; color: #80ff80; }
+#logoutBtn { background: #ff5252; color: white; margin-top: 5px; }
+#rebirthPopup { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background: rgba(5,10,20,0.95); border:2px solid #4da4ff; padding:20px; border-radius:20px; width:90vw; max-width:600px; max-height:80vh; overflow-y:auto; z-index:100; box-shadow:0 0 50px #4da4ffaa; }
+#rebirthPopup h2 { text-align:center; }
+#rebirthPopup button { margin-top:10px; }
+@keyframes floatParticle { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-40px); } }
+#adminDiv { position:fixed; bottom:10px; right:10px; background:#ff0000; color:#fff; padding:10px; border-radius:10px; display:flex; gap:5px; }
+#adminDiv input { width:150px; padding:5px; border-radius:5px; border:none; }
+#adminDiv button { cursor:pointer; border:none; border-radius:5px; background:#fff; color:#ff0000; padding:5px; }
+#modeToggle { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); background:#4da4ff; color:#fff; padding:12px; border:none; border-radius:12px; cursor:pointer; width:calc(90vw); max-width:500px; z-index:200; }
+</style>
+</head>
+<body>
+
+<h1>🌌 GALACTIC CLICKER – Univers Infini</h1>
+<div class="panel">
+<h2>👤 Compte Joueur</h2>
+<input type="text" id="username" placeholder="Nom d'utilisateur" style="width: 100%; padding: 10px; margin-bottom: 10px;">
+<button onclick="createAccount()">Créer / Charger un compte</button>
+<button id="logoutBtn" onclick="logout()">Se déconnecter</button>
+<p id="accountMsg"></p>
+<p id="saveMsg">Aucune sauvegarde</p>
+<p id="rateMsg">0 énergie/s</p>
+</div>
+
+<h2>Énergie stellaire : <span id="points">0</span> ⭐</h2>
+<p style="text-align:center; color:#b8d7ff;">L'énergie stellaire sert à acheter des générateurs, débloquer des améliorations cosmiques et renaissances.</p>
+
+<button id="clickBtn">TAPER</button>
+
+<div class="panel" id="gensPanel"><h2>🚀 Générateurs Stellaires</h2></div>
+<div class="panel" id="inventoryPanel"><h2>📦 Inventaire d’Artefacts Spatiaux</h2><ul id="inventoryList"></ul></div>
+<div class="panel" id="rebirthPanel"><h2>🔥 Ascension Galactique</h2><ul id="rebirthList"></ul><button class="rebirthBtn" onclick="attemptRebirth()">Renaissance (Coût : <span id="rebirthCost">50</span>)</button></div>
+<div id="rebirthPopup">
+<h2>Arbre d'améliorations galactiques</h2>
+<p>Sélectionnez une amélioration à débloquer lors de la renaissance :</p>
+<button onclick="applyRebirthUpgrade('Turbo Click +5')">⚡ Turbo Click +5</button>
+<button onclick="applyRebirthUpgrade('Auto-click +10')">🛸 Auto-click +10</button>
+<button onclick="applyRebirthUpgrade('Générateur Boost +50%')">🌌 Générateur Boost +50%</button>
+<br><button onclick="closeRebirthPopup()">Fermer</button>
+</div>
+<div class="panel" id="missionsPanel"><h2>🪐 Quêtes Cosmiques</h2><ul id="missionsList"></ul></div>
+<div class="panel" id="achievementsPanel"><h2>🏆 Succès</h2><ul id="achievementsList"></ul></div>
+<div id="adminDiv">
+<input type="password" id="adminPass" placeholder="Mot de passe admin">
+<button id="adminBtn">Réinitialiser sauvegardes</button>
+<p id="adminMsg"></p>
+</div>
+<button id="modeToggle">Mode Mobile</button>
+
+<script>
+let points=0, mult=1, critChance=0, autoClick=0, rebirthRequirement=50, rebirthMultiplier=2;
+let turboClick=0, autoClickBonus=0, genBoost=1;
+let inventory=[], achievements=[], missions=[];
+let username='';
+let rebirthRewards = ['⚡ Turbo Click +5','🛸 Auto-click +10','🌌 Générateur Boost +50%'];
+let gens=[{name:'🛰️ Satellite',price:15,amount:0,prod:1},{name:'🌕 Base Lunaire',price:75,amount:0,prod:5},{name:'🪐 Station Orbitale',price:300,amount:0,prod:20},{name:'☄️ Extracteur d’Astéroïdes',price:1200,amount:0,prod:100},{name:'🌞 Siphonneur Solaire',price:8000,amount:0,prod:500},{name:'🛸 Station Interstellaire',price:30000,amount:0,prod:3000},{name:'🕳️ Mini Trou Noir',price:150000,amount:0,prod:20000},{name:'🌌 Civilisation Galactique',price:750000,amount:0,prod:120000},{name:'🌠 Constellation Vivante',price:3000000,amount:0,prod:500000}];
+const pointsEl=document.getElementById('points'), inventoryList=document.getElementById('inventoryList'), gensPanel=document.getElementById('gensPanel'), missionsList=document.getElementById('missionsList'), achievementsList=document.getElementById('achievementsList'), rebirthList=document.getElementById('rebirthList'), saveMsg=document.getElementById('saveMsg'), rateMsg=document.getElementById('rateMsg'), rebirthPopup=document.getElementById('rebirthPopup'), adminMsg=document.getElementById('adminMsg'), rebirthCostEl=document.getElementById('rebirthCost');
+let mode='mobile';
+
+function saveAccount(){ if(!username) return; localStorage.setItem('gc_user_'+username, JSON.stringify({points,mult,gens,inventory,missions,achievements,turboClick,autoClickBonus,genBoost,rebirthMultiplier})); saveMsg.innerText = 'Sauvegarde effectuée ✅'; }
+function resetAllAccounts(){ Object.keys(localStorage).forEach(key => { if(key.startsWith('gc_user_')) localStorage.removeItem(key); }); alert('Toutes les sauvegardes ont été réinitialisées.'); location.reload(); }
+document.getElementById('adminBtn').onclick=function(){ const inputPass=document.getElementById('adminPass').value; if(inputPass==='R3s3tL1f3'){ if(confirm('Voulez-vous vraiment réinitialiser toutes les sauvegardes et recharger le jeu ?')){ resetAllAccounts(); } } else { adminMsg.innerText='Mot de passe incorrect ❌'; setTimeout(()=>adminMsg.innerText='',3000); } document.getElementById('adminPass').value='';};
+function loadAccount(){if(!username) return; const data = localStorage.getItem('gc_user_'+username); if(data){ const obj = JSON.parse(data); points=obj.points; mult=obj.mult; gens=obj.gens; inventory=obj.inventory; missions=obj.missions; achievements=obj.achievements; turboClick=obj.turboClick||0; autoClickBonus=obj.autoClickBonus||0; genBoost=obj.genBoost||1; rebirthMultiplier=obj.rebirthMultiplier||2; updateUI(); document.getElementById('accountMsg').innerText = 'Compte chargé !'; saveMsg.innerText = 'Sauvegarde active ✅';}}
+function createAccount(){const input = document.getElementById('username'); if(input.value.trim()==='') return; username=input.value.trim(); if(!localStorage.getItem('gc_user_'+username)){saveAccount(); document.getElementById('accountMsg').innerText = 'Compte créé !';} else {loadAccount();}}
+function logout(){username=''; document.getElementById('username').value=''; document.getElementById('accountMsg').innerText='Vous êtes déconnecté'; saveMsg.innerText='Aucune sauvegarde';}
+function updateUI(){ pointsEl.innerText=points; rebirthCostEl.innerText = Math.floor(rebirthRequirement * rebirthMultiplier); let rate = gens.reduce((acc,g)=>acc + g.amount*g.prod*genBoost,0) + autoClickBonus; rateMsg.innerText = rate + ' énergie/s'; gensPanel.innerHTML='<h2>🚀 Générateurs Stellaires</h2>'; gens.forEach((g,i)=>{ const btn=document.createElement('button'); btn.className='genBtn'; btn.innerHTML=`${g.name} – Prix : ${Math.floor(g.price * rebirthMultiplier)} – Possédés : ${g.amount}<br>+${g.prod}/s`; btn.onclick=()=>buyGen(i); gensPanel.appendChild(btn); }); inventoryList.innerHTML=''; inventory.forEach(item=>{const li=document.createElement('li'); li.textContent=item; inventoryList.appendChild(li);}); missionsList.innerHTML=''; missions.forEach(m=>{const li=document.createElement('li'); li.textContent=m; missionsList.appendChild(li);}); achievementsList.innerHTML=''; achievements.forEach(a=>{const li=document.createElement('li'); li.textContent=a; achievementsList.appendChild(li);}); rebirthList.innerHTML=''; rebirthRewards.forEach(r=>{const li=document.createElement('li'); li.textContent=r; rebirthList.appendChild(li);}); saveAccount();}
+function spawnFloat(text,x,y){const el=document.createElement('div'); el.className='floatText'; el.textContent=text; el.style.left=x+'px'; el.style.top=y+'px'; document.body.appendChild(el); setTimeout(()=>el.remove(),600);}
+document.getElementById('clickBtn').onclick=(e)=>{ let gain=(mult+turboClick); if(Math.random()<critChance) gain*=5; points+=gain; if(mode==='pc'){ spawnFloat('+'+gain,e.pageX,e.pageY); } else { if(e.touches && e.touches[0]) spawnFloat('+'+gain,e.touches[0].pageX,e.touches[0].pageY); } updateUI(); };
+function buyGen(id){if(points>=Math.floor(gens[id].price*rebirthMultiplier)){points-=Math.floor(gens[id].price*rebirthMultiplier); gens[id].amount++; gens[id].price=Math.floor(gens[id].price*1.2); updateUI();}}
+setInterval(()=>{ let total=autoClickBonus; gens.forEach(g=> total+=g.amount*g.prod*genBoost); if(total>0) spawnFloat('+'+total+' auto', 100+Math.random()*400, 100+Math.random()*200); points+=total; updateUI(); },1000);
+function showRebirthPopup(){ rebirthPopup.style.display='block';}
+function closeRebirthPopup(){ rebirthPopup.style.display='none';}
+function attemptRebirth(){ const cost = Math.floor(rebirthRequirement * rebirthMultiplier); if(points>=cost){ points -= cost; showRebirthPopup(); } else { alert('Pas assez d’énergie stellaire pour renaître !'); }}
+function applyRebirthUpgrade(upg){if(upg.includes('Turbo')) turboClick+=5; if(upg.includes('Auto')) autoClickBonus+=10; if(upg.includes('Générateur')) genBoost*=1.5; rebirthMultiplier*=1.5; rebirth(); closeRebirthPopup();}
+function rebirth(){ points=0; mult=1; critChance=0; gens.forEach(g=>{g.amount=0; g.price=Math.max(5, Math.floor(g.price*0.6));}); const artefacts=['🪐 Cristal Lunaire','🌟 Fragment d’Étoile','🛸 Module Alien','🕳️ Singularité Miniature','☄️ Comète Mystique','🌌 Fragment Galactique']; inventory.push(artefacts[Math.floor(Math.random()*artefacts.length)]); const missionNames=['Collecte 1M d’énergie','Construire 100 Satellites','Atteindre 1B de points','Explorer un trou noir','Coloniser une planète','Découvrir une civilisation']; missions.push(missionNames[Math.floor(Math.random()*missionNames.length)]); if(points>1000000) achievements.push('💫 Premier million'); updateUI();}
+const modeToggle=document.getElementById('modeToggle');
+modeToggle.onclick=()=>{
+  if(mode==='mobile'){
+    mode='pc';
+    modeToggle.innerText='Mode PC';
+    document.getElementById('clickBtn').style.width='220px';
+    document.getElementById('clickBtn').style.height='220px';
+  } else {
+    mode='mobile';
+    modeToggle.innerText='Mode Mobile';
+    document.getElementById('clickBtn').style.width='150px';
+    document.getElementById('clickBtn').style.height='150px';
+  }
+};
+updateUI();
+</script>
+</body>
+</html>
